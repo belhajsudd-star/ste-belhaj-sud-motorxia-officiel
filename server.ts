@@ -1,7 +1,6 @@
 import express from 'express';
 import type { NextFunction, Request, Response } from 'express';
 import fs from 'node:fs';
-import http from 'node:http';
 import path from 'node:path';
 import dotenv from 'dotenv';
 
@@ -46,16 +45,10 @@ app.use('/api/*', (_req: Request, res: Response) => {
 });
 
 async function startServer(): Promise<void> {
-  const httpServer = http.createServer(app);
-
   if (!IS_PROD) {
     const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
-      server: {
-        middlewareMode: true,
-        hmr: process.env.DISABLE_HMR === 'false',
-        ws: { server: httpServer },
-      },
+      server: { middlewareMode: true },
       appType: 'custom',
     });
     app.use(vite.middlewares);
@@ -85,7 +78,7 @@ async function startServer(): Promise<void> {
     });
   }
 
-  httpServer.listen(PORT, '0.0.0.0', () => {
+  app.listen(PORT, '0.0.0.0', () => {
     console.log(`MOTORXIA OIL public shop running on http://localhost:${PORT}`);
   });
 }
